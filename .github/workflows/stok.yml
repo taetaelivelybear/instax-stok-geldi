@@ -1,24 +1,28 @@
 name: stok-takip
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+concurrency:
+  group: stok
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: urun-1
-        run: python3 stok.py
+      - run: |
+          end=$((SECONDS+19800))
+          while [ $SECONDS -lt $end ]; do
+            PRODUCT_URL="$URL1" NTFY_TOPIC="$TOPIC1" OPTION="$OPT1" python3 stok.py || true
+            PRODUCT_URL="$URL2" NTFY_TOPIC="$TOPIC2" OPTION="" python3 stok.py || true
+            export TEST=
+            sleep 60
+          done
         env:
-          PRODUCT_URL: ${{ secrets.PRODUCT_URL }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          OPTION: ${{ secrets.OPTION }}
+          URL1: ${{ secrets.PRODUCT_URL }}
+          URL2: ${{ secrets.PRODUCT_URL_2 }}
+          TOPIC1: ${{ secrets.NTFY_TOPIC }}
+          TOPIC2: ${{ secrets.NTFY_TOPIC_2 }}
+          OPT1: ${{ secrets.OPTION }}
           TEST: ${{ github.event_name }}
-      - name: urun-2
-        if: always()
-        run: python3 stok.py
-        env:
-          PRODUCT_URL: ${{ secrets.PRODUCT_URL_2 }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC_2 }}
-          TEST: ${{ github.event_name }}
+
