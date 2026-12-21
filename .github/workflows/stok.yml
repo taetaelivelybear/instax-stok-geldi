@@ -8,9 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 stok.py
+      - name: urun-1
+        run: python3 stok.py
         env:
           PRODUCT_URL: ${{ secrets.PRODUCT_URL }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           OPTION: ${{ secrets.OPTION }}
+          TEST: ${{ github.event_name }}
+      - name: urun-2
+        if: always()
+        run: python3 stok.py
+        env:
+          PRODUCT_URL: ${{ secrets.PRODUCT_URL_2 }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC_2 }}
           TEST: ${{ github.event_name }}
